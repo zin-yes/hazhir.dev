@@ -11,6 +11,7 @@ import {
   FileSymlink,
   FolderClosed,
   Gamepad2,
+  Gift,
   Heart,
   ImageIcon,
   LogOut,
@@ -77,6 +78,7 @@ import { v4 } from "uuid";
 import {
   CalculatorApplicationWindow,
   ChatApplicationWindow,
+  ComplimentJarApplicationWindow,
   DocumentViewerApplicationWindow,
   FileExplorerApplicationWindow,
   FilePropertiesApplicationWindow,
@@ -122,6 +124,11 @@ const GameApplication = dynamic(
   () => import("@/applications/game"),
   { loading: () => <LoadingWindow />, ssr: false },
 );
+const complimentJarImport = () => import("@/applications/compliment-jar");
+const ComplimentJarApplication = dynamic(complimentJarImport, {
+  loading: () => <LoadingWindow />,
+  ssr: false,
+});
 const CalculatorApplication = dynamic(
   () => import("@/applications/calculator"),
   { loading: () => <LoadingWindow />, ssr: false },
@@ -166,6 +173,16 @@ const autoLaunchRoutes: Record<string, AutoLaunchRoute> = {
     preload: documentViewerImport,
     appId: "document-viewer",
     getArgs: () => [`${getHomePath()}/Documents/Atlas.document`],
+  },
+  "/sai": {
+    preload: complimentJarImport,
+    appId: "compliment-jar",
+    getArgs: () => ["write"],
+  },
+  "/sai/jar": {
+    preload: complimentJarImport,
+    appId: "compliment-jar",
+    getArgs: () => ["read"],
   },
   "/gamma-engine": {
     preload: documentViewerImport,
@@ -665,6 +682,16 @@ export default function OperatingSystemPage() {
           case "chat":
             launchMobile("chat", "Chat", <MessageSquare size={16} />, <MobileChatApplication />);
             break;
+          case "compliment-jar": {
+            const mode = detail.args?.[0] === "read" ? "read" : "write";
+            launchMobile(
+              "compliment-jar",
+              mode === "read" ? "Sai's Jar" : "A Jar for Sai",
+              <Gift size={16} />,
+              <ComplimentJarApplication mode={mode} />,
+            );
+            break;
+          }
           default:
             break;
         }
@@ -747,6 +774,13 @@ export default function OperatingSystemPage() {
             break;
           case "chat":
             addWindow(<ChatApplicationWindow />);
+            break;
+          case "compliment-jar":
+            addWindow(
+              <ComplimentJarApplicationWindow
+                mode={detail.args?.[0] === "read" ? "read" : "write"}
+              />,
+            );
             break;
           default:
             break;

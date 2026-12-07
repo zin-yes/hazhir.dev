@@ -7,6 +7,7 @@ import {
   EditIcon,
   FileText,
   FolderClosed,
+  Gift,
   Gamepad2,
   Heart,
   ImageIcon,
@@ -25,6 +26,11 @@ import { v4 } from "uuid";
 
 const MeditationApplication = dynamic(
   () => import("@/applications/meditation"),
+  { loading: () => <LoadingWindow />, ssr: false },
+);
+
+const ComplimentJarApplication = dynamic(
+  () => import("@/applications/compliment-jar"),
   { loading: () => <LoadingWindow />, ssr: false },
 );
 
@@ -446,6 +452,29 @@ export function ChatApplicationWindow() {
       }}
     >
       <ChatApplication />
+    </ApplicationWindow>
+  );
+}
+
+export function ComplimentJarApplicationWindow({ mode }: { mode: "write" | "read" }) {
+  return (
+    <ApplicationWindow
+      action_bar={{
+        title: mode === "read" ? "Sai's Jar" : "A Jar for Sai",
+        icon: {
+          svg: <Gift />,
+        },
+      }}
+      type={"COMPLIMENT_JAR"}
+      settings={{
+        min_width: Math.min(360, window.innerWidth - 40),
+        min_height: Math.min(480, window.innerHeight - 40),
+        starting_width: Math.min(mode === "read" ? 1000 : 560, window.innerWidth - 40),
+        starting_height: Math.min(760, window.innerHeight - 80),
+        allow_overflow: false,
+      }}
+    >
+      <ComplimentJarApplication mode={mode} />
     </ApplicationWindow>
   );
 }
