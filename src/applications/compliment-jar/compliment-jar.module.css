@@ -1,0 +1,132 @@
+.backdrop {
+  background-color: #15112a;
+}
+
+.stepEnter {
+  animation: step-enter 520ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.shake {
+  animation: shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-7px);
+  }
+  40%,
+  60% {
+    transform: translateX(7px);
+  }
+}
+
+.headline {
+  color: #fdf6e3;
+  letter-spacing: -0.02em;
+}
+
+.primaryButton {
+  background-color: #fdf6e3;
+  color: #15112a;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.primaryButton:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.primaryButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.paperSlip {
+  background-color: #fdf6e3;
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0, transparent 31px, rgba(120, 140, 200, 0.28) 31px, rgba(120, 140, 200, 0.28) 32px),
+    linear-gradient(90deg, transparent 38px, rgba(255, 107, 154, 0.35) 38px, rgba(255, 107, 154, 0.35) 39px, transparent 39px);
+  box-shadow:
+    0 24px 50px -20px rgba(0, 0, 0, 0.7),
+    0 2px 0 rgba(255, 255, 255, 0.6) inset;
+}
+
+.paperSlipTextarea {
+  line-height: 32px;
+  padding-left: 52px;
+}
+
+.pipFilled {
+  animation: pip-pop 500ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes pip-pop {
+  from {
+    transform: scale(0.3) rotate(-20deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepEnter,
+  .shake,
+  .pipFilled {
+    animation: none;
+  }
+}
+
+.paperSlipAlignedToTextarea {
+  background-position:
+    0 14px,
+    0 0;
+}
+
+.sendAway {
+  animation: send-away 520ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+@keyframes send-away {
+  0% {
+    transform: rotate(-0.6deg);
+  }
+  35% {
+    transform: scaleY(0.45) rotate(-2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-260px) scale(0.12) rotate(-24deg);
+  }
+}
