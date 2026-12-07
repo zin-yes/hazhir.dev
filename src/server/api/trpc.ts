@@ -5,6 +5,8 @@ import { database } from "@/database";
 
 export type TrpcContext = {
   userId: string | null;
+  userEmail: string | null;
+  userEmailVerified: boolean;
   headers: Headers;
   database: typeof database;
 };
@@ -13,6 +15,8 @@ export async function createContext({ req }: { req: Request }) {
   const session = await auth.api.getSession({ headers: req.headers });
   return {
     userId: session?.user?.id ?? null,
+    userEmail: session?.user?.email ?? null,
+    userEmailVerified: session?.user?.emailVerified ?? false,
     headers: req.headers,
     database,
   } satisfies TrpcContext;
