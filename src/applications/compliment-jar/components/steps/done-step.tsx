@@ -46,7 +46,7 @@ export default function DoneStep({
         <button
           type="button"
           onClick={onWriteAnother}
-          className="flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-4 text-lg font-bold text-white backdrop-blur transition hover:bg-white/15"
+          className={`flex items-center justify-center gap-2 rounded-full border border-[#ffd166]/60 bg-[#ffd166]/15 px-7 py-4 text-lg font-bold text-[#ffe7a8] transition hover:bg-[#ffd166]/25 ${styles.attentionBlink}`}
         >
           <Plus className="h-5 w-5" />
           I thought of another

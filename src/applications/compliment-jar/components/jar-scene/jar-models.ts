@@ -122,7 +122,7 @@ export function createPaperSlips(): THREE.InstancedMesh {
   const positions = geometry.attributes.position!;
   for (let vertexIndex = 0; vertexIndex < positions.count; vertexIndex++) {
     const x = positions.getX(vertexIndex);
-    positions.setY(vertexIndex, positions.getY(vertexIndex) + (1 - Math.abs(x) / (SLIP_SIZE.width / 2)) * 0.035);
+    positions.setY(vertexIndex, positions.getY(vertexIndex) + (1 - Math.abs(x) / (SLIP_SIZE.width / 2)) * SLIP_SIZE.foldHeight);
   }
   geometry.computeVertexNormals();
 

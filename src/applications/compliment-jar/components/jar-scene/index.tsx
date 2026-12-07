@@ -4,12 +4,36 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-import { JAR_DIMENSIONS, type JarPhysicsWorld } from "../../logic/jar-physics";
+import { JAR_DIMENSIONS, JAR_FULL_NOTE_COUNT, type JarPhysicsWorld } from "../../logic/jar-physics";
 import { createBrassLid, createGlassJar, createPaperSlips } from "./jar-models";
 
 const TURNTABLE_RADIANS_PER_SECOND = 0.22;
-const LID_LIFT_HEIGHT = 0.6;
-const LID_OPEN_SPEED = 4;
+const LID_MOVE_SPEED = 5;
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
+const FORWARD_AXIS = new THREE.Vector3(0, 0, 1);
+const SIDEWAYS_AXIS = new THREE.Vector3(1, 0, 0);
+
+type LidPose = { position: THREE.Vector3; orientation: THREE.Quaternion };
+
+// Where the lid should be: screwed on, hovering just behind the mouth while a
+// slip drops in, or leaning against the jar on the table once it is full.
+function lidPoseFor(state: "closed" | "lifted" | "leaning", turntableAngle: number): LidPose {
+  const spin = new THREE.Quaternion().setFromAxisAngle(UP_AXIS, turntableAngle);
+  if (state === "closed") {
+    return { position: new THREE.Vector3(0, JAR_DIMENSIONS.rimHeight - 0.2, 0), orientation: spin };
+  }
+  if (state === "lifted") {
+    return {
+      position: new THREE.Vector3(0, JAR_DIMENSIONS.rimHeight + 0.35, -0.85),
+      orientation: new THREE.Quaternion().setFromAxisAngle(SIDEWAYS_AXIS, -0.55),
+    };
+  }
+  const leaningOrientation = spin.clone().multiply(new THREE.Quaternion().setFromAxisAngle(FORWARD_AXIS, 1.32));
+  return {
+    position: new THREE.Vector3(1.2, 0.72, 0.15).applyAxisAngle(UP_AXIS, turntableAngle),
+    orientation: leaningOrientation,
+  };
+}
 
 // Must match the app backdrop. Glass refracts whatever is rendered behind it,
 // so a real background (not a transparent canvas) is what keeps it clear.
@@ -83,7 +107,9 @@ export default function JarScene({ world, className }: { world: JarPhysicsWorld;
     const jar = createGlassJar();
     const lid = createBrassLid();
     const slips = createPaperSlips();
-    turntable.add(slips, jar, lid);
+    turntable.add(slips, jar);
+    scene.add(lid);
+    lid.position.copy(lidPoseFor("closed", 0).position);
 
     const resize = () => {
       const width = container.clientWidth;
@@ -100,7 +126,6 @@ export default function JarScene({ world, className }: { world: JarPhysicsWorld;
     const slipTransform = new THREE.Object3D();
     const slipColor = new THREE.Color();
     let coloredSlipCount = 0;
-    let lidOpenAmount = 0;
     let lastFrameTime = performance.now();
     let animationFrameId = 0;
 
@@ -111,14 +136,12 @@ export default function JarScene({ world, className }: { world: JarPhysicsWorld;
 
       turntable.rotation.y += TURNTABLE_RADIANS_PER_SECOND * elapsedSeconds;
 
-      const lidTarget = world.wantsLidOpen ? 1 : 0;
-      lidOpenAmount += (lidTarget - lidOpenAmount) * Math.min(1, LID_OPEN_SPEED * elapsedSeconds);
-      const lidEase = lidOpenAmount * lidOpenAmount * (3 - 2 * lidOpenAmount);
-      lid.position.set(0, JAR_DIMENSIONS.rimHeight - 0.2 + lidEase * LID_LIFT_HEIGHT, -lidEase * 1.05);
-      lid.rotation.set(-lidEase * 1.2, 0, 0);
-      // Keep the lid on the camera's far side while the jar spins.
-      lid.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -turntable.rotation.y);
-      lid.rotation.y = -turntable.rotation.y;
+      const lidState =
+        world.slips.length >= JAR_FULL_NOTE_COUNT ? "leaning" : world.wantsLidOpen ? "lifted" : "closed";
+      const lidTarget = lidPoseFor(lidState, turntable.rotation.y);
+      const lidBlend = Math.min(1, LID_MOVE_SPEED * elapsedSeconds);
+      lid.position.lerp(lidTarget.position, lidBlend);
+      lid.quaternion.slerp(lidTarget.orientation, lidBlend);
 
       slips.count = world.slips.length;
       world.slips.forEach((slip, slipIndex) => {

@@ -14,12 +14,11 @@ import { JarPhysicsWorld } from "../logic/jar-physics";
 import { useSavedAuthor } from "../logic/use-saved-author";
 import type { CelebrationHandle } from "./celebration-canvas";
 import DoneStep from "./steps/done-step";
-import MessageStep from "./steps/message-step";
 import NameStep from "./steps/name-step";
-import SavedStep from "./steps/saved-step";
 import WelcomeStep from "./steps/welcome-step";
+import WriteStep from "./steps/write-step";
 
-type WriteFlowStep = "welcome" | "name" | "message" | "saved" | "done";
+type WriteFlowStep = "welcome" | "name" | "write" | "done";
 
 const STATUS_REFRESH_MILLISECONDS = 30_000;
 
@@ -55,7 +54,7 @@ export default function WriteFlow({ celebration }: { celebration: React.RefObjec
   const recipientName = statusQuery.data?.recipientName ?? COMPLIMENT_JAR_RECIPIENT_NAME;
   const isClosed = statusQuery.data ? !statusQuery.data.isOpen : now >= COMPLIMENT_JAR_CLOSES_AT;
 
-  const goToWriting = () => setStep(savedAuthor.authorName ? "message" : "name");
+  const goToWriting = () => setStep(savedAuthor.authorName ? "write" : "name");
 
   const submitMessage = async (message: string): Promise<boolean> => {
     setSubmitErrorMessage(null);
@@ -77,10 +76,9 @@ export default function WriteFlow({ celebration }: { celebration: React.RefObjec
     }
   };
 
-  // The written slip has flown off the page: show the jar, drop it in, and
-  // only count it once it lands so the jar does not rain in a duplicate.
-  const handleSlipSent = () => {
-    setStep("saved");
+  // The folded slip has reached the jar's mouth: drop it in and celebrate
+  // when it lands on the pile.
+  const handleSlipReachedJar = () => {
     jarWorld.dropSlip(() => {
       celebration.current?.partyPoppers();
       const totalNotesAfterSubmit = totalNotesAfterLastSubmitRef.current;
@@ -120,30 +118,21 @@ export default function WriteFlow({ celebration }: { celebration: React.RefObjec
           recipientName={recipientName}
           onSubmit={(authorName) => {
             setAuthorName(authorName);
-            setStep("message");
+            setStep("write");
           }}
         />
       )}
-      {step === "message" && (
-        <MessageStep
-          authorName={savedAuthor.authorName}
-          recipientName={recipientName}
-          submittedCount={savedAuthor.submittedMessages.length}
-          isSubmitting={submitMutation.isLoading}
-          errorMessage={submitErrorMessage}
-          onSubmit={submitMessage}
-          onSlipSent={handleSlipSent}
-          onChangeName={() => setStep("name")}
-        />
-      )}
-      {step === "saved" && (
-        <SavedStep
+      {step === "write" && (
+        <WriteStep
           jarWorld={jarWorld}
           authorName={savedAuthor.authorName}
           recipientName={recipientName}
           submittedMessages={savedAuthor.submittedMessages}
-          totalNotes={totalNotes}
-          onAddAnother={() => setStep("message")}
+          isSubmitting={submitMutation.isLoading}
+          errorMessage={submitErrorMessage}
+          onSubmit={submitMessage}
+          onSlipReachedJar={handleSlipReachedJar}
+          onChangeName={() => setStep("name")}
           onFinish={() => {
             celebration.current?.partyPoppers();
             window.setTimeout(() => celebration.current?.partyPoppers(), 450);
@@ -158,7 +147,7 @@ export default function WriteFlow({ celebration }: { celebration: React.RefObjec
           recipientName={recipientName}
           totalNotes={totalNotes}
           onCelebrateAgain={() => celebration.current?.partyPoppers()}
-          onWriteAnother={() => setStep("message")}
+          onWriteAnother={() => setStep("write")}
         />
       )}
     </>
