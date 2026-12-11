@@ -43,7 +43,7 @@ describe("compliment jar service", () => {
     ]);
   });
 
-  timed("refuses notes from the stroke of midnight on Dec 11 Stockholm time", async () => {
+  timed("refuses notes from the stroke of midnight on Dec 12 Stockholm time", async () => {
     const { service, store } = createService(exactlyAtClose);
     await expect(service.submit({ authorName: "Late", message: "Too late!" })).rejects.toBeInstanceOf(
       ComplimentJarClosedError,
@@ -52,8 +52,8 @@ describe("compliment jar service", () => {
     expect((await service.getStatus()).isOpen).toBe(false);
   });
 
-  timed("the deadline is 23:00 UTC on Dec 10", async () => {
-    expect(COMPLIMENT_JAR_CLOSES_AT.toISOString()).toBe("2026-12-10T23:00:00.000Z");
+  timed("the deadline is 23:00 UTC on Dec 11", async () => {
+    expect(COMPLIMENT_JAR_CLOSES_AT.toISOString()).toBe("2026-12-11T23:00:00.000Z");
   });
 
   timed("stops accepting notes once the cap is reached", async () => {

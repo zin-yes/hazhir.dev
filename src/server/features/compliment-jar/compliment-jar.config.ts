@@ -1,7 +1,7 @@
 // Shared by the browser app and the server, so it must stay free of server-only imports.
 
-// Midnight starting Dec 11 2026 in Stockholm (UTC+1 in winter). After this the form is gone for good.
-export const COMPLIMENT_JAR_CLOSES_AT = new Date("2026-12-11T00:00:00+01:00");
+// Midnight starting Dec 12 2026 in Stockholm (UTC+1 in winter). After this the form is gone for good.
+export const COMPLIMENT_JAR_CLOSES_AT = new Date("2026-12-12T00:00:00+01:00");
 
 export const COMPLIMENT_JAR_RECIPIENT_NAME = "Sai";
 
